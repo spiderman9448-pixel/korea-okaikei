@@ -321,9 +321,9 @@ function render() {
             <button type="button" data-cur="${esc(p)}" data-v="JPY" class="${forms[p].currency === "JPY" ? "on" : ""}">円</button>
           </div>
         </div>
+        <input type="text" data-memo="${esc(p)}" value="${esc(forms[p].memo)}" class="mt" style="width:100%;">
         <div class="row mt">
-          <input type="text" data-memo="${esc(p)}" value="${esc(forms[p].memo)}" class="grow">
-          <button class="act" type="button" data-add="${esc(p)}">${editing ? "直して保存" : "入れる"}</button>
+          <button class="act grow" type="button" data-add="${esc(p)}">${editing ? "直して保存" : "入れる"}</button>
           ${editing ? `<button class="sub" type="button" data-cancel="1">やめる</button>` : ""}
         </div>
         <div class="mt">${rows}</div>
