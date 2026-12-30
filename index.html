@@ -431,7 +431,7 @@ $("groups").addEventListener("input", (e) => {
 });
 $("groups").addEventListener("click", (e) => {
   const curP = e.target.dataset && e.target.dataset.cur;
-  if (curP) { forms[curP].currency = e.target.dataset.v; render(); return; }
+  if (curP) { forms[curP].currency = e.target.dataset.val; render(); return; }
   const addP = e.target.dataset && e.target.dataset.add;
   if (addP) { addItem(addP); return; }
   if (e.target.dataset && e.target.dataset.cancel) {
