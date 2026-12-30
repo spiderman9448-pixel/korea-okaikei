@@ -172,12 +172,13 @@
     </div>
 
 
-    <div class="card">
-      <textarea id="copyText" rows="8" readonly style="width:100%;font:inherit;font-size:16px;padding:10px;border:1.5px solid #cccccc;border-radius:12px;background:#ffffff;color:#1a1a1a;resize:vertical;"></textarea>
+    <details class="card">
+      <summary style="font-weight:700;cursor:pointer;">コピーする文面</summary>
+      <textarea id="copyText" rows="8" readonly style="width:100%;margin-top:8px;font:inherit;font-size:16px;padding:10px;border:1.5px solid #cccccc;border-radius:12px;background:#ffffff;color:#1a1a1a;resize:vertical;"></textarea>
       <div class="row mt">
         <button class="act grow" id="copyBtn" type="button">コピー</button>
       </div>
-    </div>
+    </details>
 
     <div class="row mt">
       <button class="sub danger" id="resetAll" type="button">全部消す</button>
