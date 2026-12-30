@@ -331,6 +331,22 @@ function render() {
       const nums = it.currency === "JPY"
         ? `<span class="main-num">¥${fmt(it.amount)}</span>`
         : `<span class="main-num">${fmt(it.amount)}₩</span> <span class="sub-num">¥${fmt(yen)}</span>`;
+      if (editingItemId === id) {
+        return `<div style="padding:8px 4px;">
+          <div class="row" style="justify-content:space-between;">
+            <input data-eamount="1" type="number" inputmode="numeric" min="0" value="${esc(forms[p].amount)}">
+            <div class="toggle" style="flex:0 0 32%;">
+              <button type="button" data-ecur="KRW" class="${forms[p].currency === "KRW" ? "on" : ""}">₩</button>
+              <button type="button" data-ecur="JPY" class="${forms[p].currency === "JPY" ? "on" : ""}">円</button>
+            </div>
+          </div>
+          <input type="text" data-ememo="1" value="${esc(forms[p].memo)}" class="mt" style="width:100%;">
+          <div class="row mt">
+            <button class="act grow" type="button" data-esave="${esc(p)}">直して保存</button>
+            <button class="sub" type="button" data-cancel="1">やめる</button>
+          </div>
+        </div>`;
+      }
       return `<div class="item">
         <div class="memo" data-edit="${esc(id)}" style="cursor:pointer;">・${nums}${it.memo ? "　" + esc(it.memo) : ""}</div>
         <div class="ops">
@@ -351,8 +367,7 @@ function render() {
         </div>
         <input type="text" data-memo="${esc(p)}" value="${esc(forms[p].memo)}" class="mt" style="width:100%;">
         <div class="row mt">
-          <button class="act grow" type="button" data-add="${esc(p)}">${editing ? "直して保存" : "入れる"}</button>
-          ${editing ? `<button class="sub" type="button" data-cancel="1">やめる</button>` : ""}
+          <button class="act grow" type="button" data-add="${esc(p)}">入れる</button>
         </div>
         <div class="notebook mt">${rows}</div>
         <div class="total"><span>合計</span><span>¥${fmt(s.sum[p])}</span></div>
@@ -428,6 +443,8 @@ function addItem(p) {
 $("groups").addEventListener("input", (e) => {
   const a = e.target.dataset && e.target.dataset.amount;
   const m = e.target.dataset && e.target.dataset.memo;
+  if (e.target.dataset && e.target.dataset.eamount && editingPayer) forms[editingPayer].amount = e.target.value;
+  if (e.target.dataset && e.target.dataset.ememo && editingPayer) forms[editingPayer].memo = e.target.value;
   if (a) forms[a].amount = e.target.value;
   if (m) forms[m].memo = e.target.value;
 });
@@ -436,6 +453,10 @@ $("groups").addEventListener("click", (e) => {
   if (curP) { forms[curP].currency = e.target.dataset.val; render(); return; }
   const addP = e.target.dataset && e.target.dataset.add;
   if (addP) { addItem(addP); return; }
+  const esaveP = e.target.dataset && e.target.dataset.esave;
+  if (esaveP) { addItem(esaveP); return; }
+  const ecur = e.target.dataset && e.target.dataset.ecur;
+  if (ecur && editingPayer) { forms[editingPayer].currency = ecur; render(); return; }
   if (e.target.dataset && e.target.dataset.cancel) {
     clearForm(editingPayer); render(); return;
   }
