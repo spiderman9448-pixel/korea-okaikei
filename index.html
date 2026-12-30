@@ -303,9 +303,8 @@ function render() {
         ? `<span class="main-num">¥${fmt(it.amount)}</span>`
         : `<span class="main-num">${fmt(it.amount)}₩</span> <span class="sub-num">¥${fmt(yen)}</span>`;
       return `<div class="item">
-        <div class="memo">・${nums}${it.memo ? "　" + esc(it.memo) : ""}</div>
+        <div class="memo" data-edit="${esc(id)}" style="cursor:pointer;">・${nums}${it.memo ? "　" + esc(it.memo) : ""}</div>
         <div class="ops">
-          <button type="button" data-edit="${esc(id)}">直す</button>
           <button type="button" data-del="${esc(id)}">消す</button>
         </div>
       </div>`;
@@ -391,7 +390,8 @@ $("groups").addEventListener("click", (e) => {
     clearForm(editingPayer); render(); return;
   }
   if (!state.items) return;
-  const editId = e.target.dataset && e.target.dataset.edit;
+  const editEl = e.target.closest ? e.target.closest("[data-edit]") : null;
+  const editId = editEl ? editEl.dataset.edit : null;
   const delId = e.target.dataset && e.target.dataset.del;
   if (editId && state.items[editId]) {
     const it = state.items[editId];
