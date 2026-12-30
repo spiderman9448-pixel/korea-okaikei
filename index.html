@@ -304,7 +304,7 @@ function render() {
 
   const s = settlement(state);
   if (s.yen > 0) {
-    $("settleWho").textContent = s.from + " → " + s.to;
+    $("settleWho").textContent = s.from + "が" + s.to + "に支払う";
     $("settleYen").textContent = "¥" + fmt(s.yen);
   } else {
     $("settleWho").textContent = "精算なし";
@@ -360,7 +360,7 @@ function render() {
     lines.push("合計 ¥" + fmt(s.sum[p]));
     lines.push("");
   }
-  lines.push(s.yen > 0 ? s.from + " → " + s.to + " ¥" + fmt(s.yen) : "精算なし");
+  lines.push(s.yen > 0 ? s.from + "が" + s.to + "に支払う ¥" + fmt(s.yen) : "精算なし");
   $("copyText").value = lines.join("\n");
   if (focusKey) {
     const el = document.querySelector(`[data-${focusKey[0]}="${focusKey[1]}"]`);
