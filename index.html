@@ -366,6 +366,7 @@ function render() {
           </div>
         </div>
         <input type="text" data-memo="${esc(p)}" value="${esc(forms[p].memo)}" class="mt" style="width:100%;">
+        <div class="row mt" style="flex-wrap:wrap;gap:6px;">${["ごはん","カフェ","交通","ホテル","買い物","お土産"].map(w=>`<button type="button" class="sub" data-chip="${esc(p)}" data-word="${w}" style="padding:4px 12px;">${w}</button>`).join("")}</div>
         <div class="row mt">
           <button class="act grow" type="button" data-add="${esc(p)}">入れる</button>
         </div>
@@ -455,6 +456,8 @@ $("groups").addEventListener("click", (e) => {
   if (addP) { addItem(addP); return; }
   const esaveP = e.target.dataset && e.target.dataset.esave;
   if (esaveP) { addItem(esaveP); return; }
+  const chipP = e.target.dataset && e.target.dataset.chip;
+  if (chipP) { forms[chipP].memo = e.target.dataset.word; render(); return; }
   const ecur = e.target.dataset && e.target.dataset.ecur;
   if (ecur && editingPayer) { forms[editingPayer].currency = ecur; render(); return; }
   if (e.target.dataset && e.target.dataset.cancel) {
