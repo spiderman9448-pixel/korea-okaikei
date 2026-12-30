@@ -333,7 +333,7 @@ function render() {
       <div class="card" style="margin-top:8px;">
         <div class="row">
           <input id="amount-${idx}" type="number" inputmode="numeric" min="0" data-amount="${esc(p)}" value="${esc(forms[p].amount)}">
-          <div class="toggle" style="flex:1 1 0;">
+          <div class="toggle" style="flex:0 0 32%;">
             <button type="button" data-cur="${esc(p)}" data-v="KRW" class="${forms[p].currency === "KRW" ? "on" : ""}">원</button>
             <button type="button" data-cur="${esc(p)}" data-v="JPY" class="${forms[p].currency === "JPY" ? "on" : ""}">円</button>
           </div>
