@@ -26,7 +26,12 @@
     width: 100%;
     overflow-wrap: anywhere;
   }
-  .band.small { font-size: 19px; padding: 6px 12px; background: #2f4b5e; color: #ffffff; }
+  .band.small { font-size: 19px; padding: 6px 12px; }
+  .band.ayaka { background: #7b5ea7; color: #ffffff; }
+  .band.tomomi { background: #f2c94c; color: #2b2620; }
+  .notebook { background: #ffffff; color: #1a1a1a; border: 1px solid #ddd6c8; border-radius: 10px; padding: 4px 12px; }
+  .notebook .item { border-bottom: 1px solid #e3ddcf; }
+  .notebook .sub-num { color: #555555; }
   .card {
     background: #fffdf8;
     border: 1px solid #e2d7c3;
@@ -317,7 +322,7 @@ function render() {
     }).join("") : `<div class="empty">まだありません</div>`;
     const idx = PAYERS.indexOf(p);
     const editing = editingItemId && editingPayer === p;
-    return `<div class="band small mt">${esc(p)}の支払い</div>
+    return `<div class="band small mt ${p === "아야카" ? "ayaka" : "tomomi"}">${esc(p)}の支払い</div>
       <div class="card" style="margin-top:8px;">
         <div class="row">
           <input id="amount-${idx}" type="number" inputmode="numeric" min="0" data-amount="${esc(p)}" value="${esc(forms[p].amount)}">
@@ -331,7 +336,7 @@ function render() {
           <button class="act grow" type="button" data-add="${esc(p)}">${editing ? "直して保存" : "入れる"}</button>
           ${editing ? `<button class="sub" type="button" data-cancel="1">やめる</button>` : ""}
         </div>
-        <div class="mt">${rows}</div>
+        <div class="notebook mt">${rows}</div>
         <div class="total-line"><span>合計</span><span>¥${fmt(s.sum[p])}</span></div>
       </div>`;
   }).join("");
