@@ -332,7 +332,7 @@ function render() {
     const editing = editingItemId && editingPayer === p;
     return `<div class="band small mt ${p === "아야카" ? "ayaka" : "tomomi"}">${esc(p)}の支払い</div>
       <div class="card" style="margin-top:8px;">
-        <div class="row">
+        <div class="row" style="justify-content:space-between;">
           <input id="amount-${idx}" type="number" inputmode="numeric" min="0" data-amount="${esc(p)}" value="${esc(forms[p].amount)}">
           <div class="toggle" style="flex:0 0 32%;">
             <button type="button" data-cur="${esc(p)}" data-v="KRW" class="${forms[p].currency === "KRW" ? "on" : ""}">원</button>
