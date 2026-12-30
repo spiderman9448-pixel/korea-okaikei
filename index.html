@@ -10,14 +10,14 @@
   body {
     line-height: 1.35;
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
-    background: #f5f0e6;
-    color: #2b2620;
+    background: #f4f4f2;
+    color: #333333;
     font-size: 17px;
     -webkit-text-size-adjust: 100%;
   }
   .wrap { max-width: 720px; margin: 0 auto; padding: 8px 10px 24px; width: 100%; }
   .band {
-    background: #e8ddcb;
+    background: #e6e6e3;
     border-radius: 14px;
     padding: 6px 12px;
     font-weight: 700;
@@ -27,32 +27,32 @@
     overflow-wrap: anywhere;
   }
   .band.small { font-size: 19px; padding: 6px 12px; }
-  .band.ayaka { background: #7b5ea7; color: #ffffff; }
-  .band.tomomi { background: #f2c94c; color: #2b2620; }
-  .notebook { background: #ffffff; color: #1a1a1a; border: 1px solid #ddd6c8; border-radius: 10px; padding: 4px 12px; }
-  .notebook .item { border-bottom: 1px solid #e3ddcf; }
+  .band.ayaka { background: #c3a6e8; color: #3d2c54; }
+  .band.tomomi { background: #ffe08a; color: #5a4a12; }
+  .notebook { background: #ffffff; color: #1a1a1a; border: 1px solid #dddddd; border-radius: 10px; padding: 4px 12px; }
+  .notebook .item { border-bottom: 1px solid #e8e8e8; }
   .notebook .sub-num { color: #555555; }
   .card {
-    background: #fffdf8;
-    border: 1px solid #e2d7c3;
+    background: #ffffff;
+    border: 1px solid #dddddd;
     border-radius: 16px;
     padding: 10px;
     margin-top: 6px;
     width: 100%;
   }
-  label { display: block; font-size: 14px; font-weight: 700; color: #6b5f4c; margin: 0 0 4px; }
+  label { display: block; font-size: 14px; font-weight: 700; color: #777777; margin: 0 0 4px; }
   input, select {
     font: inherit;
     width: 100%;
     min-width: 0;
     max-width: 100%;
     padding: 5px 10px;
-    border: 1.5px solid #cfc0a4;
+    border: 1.5px solid #cccccc;
     border-radius: 12px;
     background: #ffffff;
-    color: #2b2620;
+    color: #333333;
   }
-  input:focus, select:focus { outline: 2px solid #b5651d; outline-offset: 1px; }
+  input:focus, select:focus { outline: 2px solid #555555; outline-offset: 1px; }
   #amount-0, #amount-1 { font-size: 20px; font-weight: 700; text-align: right; padding: 5px 10px; width: 45%; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; }
   .row > * { min-width: 0; }
@@ -66,20 +66,20 @@
     font-weight: 700;
     padding: 5px 6px;
     border-radius: 12px;
-    border: 1.5px solid #cfc0a4;
+    border: 1.5px solid #cccccc;
     background: #ffffff;
-    color: #6b5f4c;
+    color: #777777;
     cursor: pointer;
     white-space: nowrap;
   }
-  .toggle button.on { background: #b5651d; border-color: #b5651d; color: #ffffff; }
+  .toggle button.on { background: #555555; border-color: #555555; color: #ffffff; }
   button.act {
     font: inherit;
     font-weight: 700;
     padding: 6px 14px;
     border-radius: 12px;
-    border: 1.5px solid #b5651d;
-    background: #b5651d;
+    border: 1.5px solid #555555;
+    background: #555555;
     color: #ffffff;
     cursor: pointer;
     white-space: nowrap;
@@ -89,19 +89,19 @@
     font-weight: 700;
     padding: 10px 14px;
     border-radius: 12px;
-    border: 1.5px solid #cfc0a4;
+    border: 1.5px solid #cccccc;
     background: #ffffff;
-    color: #2b2620;
+    color: #333333;
     cursor: pointer;
     white-space: nowrap;
   }
-  button.danger { color: #a33b2e; border-color: #d9b3ac; }
+  button.danger { color: #999999; border-color: #cccccc; }
   .rate-line { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 17px; }
   .rate-line input { width: 110px; flex: 0 1 110px; padding: 8px 10px; font-weight: 700; text-align: right; }
-  .note { font-size: 14px; color: #6b5f4c; }
+  .note { font-size: 14px; color: #777777; }
   .settle {
-    background: #2b2620;
-    color: #fffdf8;
+    background: #333333;
+    color: #ffffff;
     border-radius: 16px;
     padding: 9px 12px;
     margin-top: 8px;
@@ -116,29 +116,29 @@
     gap: 10px;
     align-items: center;
     padding: 6px 2px;
-    border-bottom: 1px solid #eee3cf;
+    border-bottom: 1px solid #e8e8e8;
     width: 100%;
   }
   .item:last-child { border-bottom: none; }
   .item .memo { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-size: 18px; }
   .item .nums { text-align: right; flex: 0 0 auto; }
   .item .main-num { font-weight: 800; font-size: 20px; white-space: nowrap; }
-  .item .sub-num { font-size: 15px; color: #6b5f4c; white-space: nowrap; }
+  .item .sub-num { font-size: 15px; color: #777777; white-space: nowrap; }
   .item .ops { display: flex; gap: 6px; flex: 0 0 auto; }
   .item .ops button {
     font: inherit; font-size: 15px; font-weight: 700;
     padding: 6px 9px; border-radius: 10px;
-    border: 1.5px solid #cfc0a4; background: #ffffff; color: #2b2620; cursor: pointer;
+    border: 1.5px solid #cccccc; background: #ffffff; color: #333333; cursor: pointer;
     white-space: nowrap;
   }
   .total-line {
     display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     padding-top: 8px; font-weight: 800; font-size: 20px;
   }
-  .empty { color: #6b5f4c; padding: 10px 2px; }
+  .empty { color: #777777; padding: 10px 2px; }
   #toast {
     position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
-    background: #2b2620; color: #fffdf8; font-weight: 700;
+    background: #333333; color: #ffffff; font-weight: 700;
     padding: 12px 22px; border-radius: 999px; display: none; z-index: 10;
     max-width: calc(100vw - 32px); text-align: center;
   }
