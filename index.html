@@ -331,24 +331,8 @@ function render() {
       const nums = it.currency === "JPY"
         ? `<span class="main-num">¥${fmt(it.amount)}</span>`
         : `<span class="main-num">${fmt(it.amount)}₩</span> <span class="sub-num">¥${fmt(yen)}</span>`;
-      if (editingItemId === id) {
-        return `<div style="padding:8px 4px;">
-          <div class="row" style="justify-content:space-between;">
-            <input data-eamount="1" type="number" inputmode="numeric" min="0" value="${esc(forms[p].amount)}" style="flex:1 1 0;width:auto;min-width:0;">
-            <div class="toggle" style="flex:0 0 32%;">
-              <button type="button" data-ecur="KRW" class="${forms[p].currency === "KRW" ? "on" : ""}">₩</button>
-              <button type="button" data-ecur="JPY" class="${forms[p].currency === "JPY" ? "on" : ""}">円</button>
-            </div>
-          </div>
-          <input type="text" data-ememo="1" value="${esc(forms[p].memo)}" class="mt" style="width:100%;">
-          <div class="row mt">
-            <button class="act grow" type="button" data-esave="${esc(p)}">直して保存</button>
-            <button class="sub" type="button" data-cancel="1">やめる</button>
-          </div>
-        </div>`;
-      }
       return `<div class="item">
-        <div class="memo" data-edit="${esc(id)}" style="cursor:pointer;">・${nums}${it.memo ? "　" + esc(it.memo) : ""}</div>
+        <div class="memo">・${nums}${it.memo ? "　" + esc(it.memo) : ""}</div>
         <div class="ops">
           <button type="button" data-del="${esc(id)}">消す</button>
         </div>
