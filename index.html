@@ -159,13 +159,6 @@
     <div class="note" id="rateNote"></div>
     <div class="note" id="modeNote"></div>
 
-    <div class="row" style="margin-top:14px;">
-      <div class="toggle" id="currencyToggle">
-        <button type="button" data-v="KRW">ウォン</button>
-        <button type="button" data-v="JPY">円</button>
-      </div>
-    </div>
-
     <div class="settle">
       <div class="who" id="settleWho">精算なし</div>
       <div class="yen" id="settleYen"></div>
@@ -214,8 +207,7 @@ const roomId = (() => {
 })();
 let state = { rate: FALLBACK_RATE, rateDate: "", rateManual: false, items: {} };
 let editingItemId = null;
-let currency = "KRW";
-const forms = { "아야카": { amount: "", memo: "" }, "토모미": { amount: "", memo: "" } };
+const forms = { "아야카": { amount: "", memo: "", currency: "KRW" }, "토모미": { amount: "", memo: "", currency: "KRW" } };
 let editingPayer = null;
 let fetchedRate = null;
 let rateFetchFailed = false;
@@ -290,7 +282,6 @@ function render() {
   $("rateNote").textContent = rateFetchFailed
     ? "レートを自動で取れなかったので、前回か初期のレートを使っています。" : "";
   $("modeNote").textContent = fb ? "" : "保存先に未接続です。この端末の中だけに残ります。";
-  for (const b of $("currencyToggle").children) b.classList.toggle("on", b.dataset.v === currency);
 
   const s = settlement(state);
   if (s.yen > 0) {
@@ -324,7 +315,13 @@ function render() {
     return `<div class="band small mt">${esc(p)}の支払い</div>
       <div class="card" style="margin-top:10px;">
         <label>金額</label>
-        <input id="amount-${idx}" type="number" inputmode="numeric" min="0" data-amount="${esc(p)}" value="${esc(forms[p].amount)}">
+        <div class="row">
+          <input id="amount-${idx}" type="number" inputmode="numeric" min="0" data-amount="${esc(p)}" value="${esc(forms[p].amount)}">
+          <div class="toggle" style="flex:1 1 0;">
+            <button type="button" data-cur="${esc(p)}" data-v="KRW" class="${forms[p].currency === "KRW" ? "on" : ""}">원</button>
+            <button type="button" data-cur="${esc(p)}" data-v="JPY" class="${forms[p].currency === "JPY" ? "on" : ""}">円</button>
+          </div>
+        </div>
         <label style="margin-top:10px;">メモ</label>
         <input type="text" data-memo="${esc(p)}" value="${esc(forms[p].memo)}">
         <div class="row mt">
@@ -351,9 +348,6 @@ $("rateAuto").addEventListener("click", () => {
   applyAutoRate();
   render();
 });
-$("currencyToggle").addEventListener("click", (e) => {
-  if (e.target.dataset.v) { currency = e.target.dataset.v; render(); }
-});
 function clearForm(p) {
   if (p) { forms[p].amount = ""; forms[p].memo = ""; }
   editingItemId = null;
@@ -369,7 +363,7 @@ function addItem(p) {
   }
   const editing = editingItemId && editingPayer === p;
   const item = {
-    amount, currency, payer: p,
+    amount, currency: forms[p].currency, payer: p,
     memo: forms[p].memo.trim(),
     createdAt: editing && state.items && state.items[editingItemId]
       ? state.items[editingItemId].createdAt : Date.now()
@@ -391,6 +385,8 @@ $("groups").addEventListener("input", (e) => {
   if (m) forms[m].memo = e.target.value;
 });
 $("groups").addEventListener("click", (e) => {
+  const curP = e.target.dataset && e.target.dataset.cur;
+  if (curP) { forms[curP].currency = e.target.dataset.v; render(); return; }
   const addP = e.target.dataset && e.target.dataset.add;
   if (addP) { addItem(addP); return; }
   if (e.target.dataset && e.target.dataset.cancel) {
@@ -405,7 +401,7 @@ $("groups").addEventListener("click", (e) => {
     editingPayer = it.payer;
     forms[it.payer].amount = String(it.amount);
     forms[it.payer].memo = it.memo || "";
-    currency = it.currency;
+    forms[it.payer].currency = it.currency;
     render();
     const el = document.querySelector(`[data-amount="${it.payer}"]`);
     if (el) { el.focus(); el.scrollIntoView({ behavior: "smooth", block: "center" }); }
