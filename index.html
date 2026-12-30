@@ -41,14 +41,14 @@
     width: 100%;
     min-width: 0;
     max-width: 100%;
-    padding: 7px 10px;
+    padding: 5px 10px;
     border: 1.5px solid #cfc0a4;
     border-radius: 12px;
     background: #ffffff;
     color: #2b2620;
   }
   input:focus, select:focus { outline: 2px solid #b5651d; outline-offset: 1px; }
-  #amount-0, #amount-1 { font-size: 22px; font-weight: 700; text-align: right; padding: 10px 12px; width: 55%; }
+  #amount-0, #amount-1 { font-size: 20px; font-weight: 700; text-align: right; padding: 5px 10px; width: 45%; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; }
   .row > * { min-width: 0; }
   .grow { flex: 1 1 auto; }
@@ -59,7 +59,7 @@
     min-width: 0;
     font: inherit;
     font-weight: 700;
-    padding: 7px 6px;
+    padding: 5px 6px;
     border-radius: 12px;
     border: 1.5px solid #cfc0a4;
     background: #ffffff;
@@ -71,7 +71,7 @@
   button.act {
     font: inherit;
     font-weight: 700;
-    padding: 8px 14px;
+    padding: 6px 14px;
     border-radius: 12px;
     border: 1.5px solid #b5651d;
     background: #b5651d;
@@ -314,7 +314,6 @@ function render() {
     const editing = editingItemId && editingPayer === p;
     return `<div class="band small mt">${esc(p)}の支払い</div>
       <div class="card" style="margin-top:8px;">
-        <label>金額</label>
         <div class="row">
           <input id="amount-${idx}" type="number" inputmode="numeric" min="0" data-amount="${esc(p)}" value="${esc(forms[p].amount)}">
           <div class="toggle" style="flex:1 1 0;">
@@ -322,10 +321,9 @@ function render() {
             <button type="button" data-cur="${esc(p)}" data-v="JPY" class="${forms[p].currency === "JPY" ? "on" : ""}">円</button>
           </div>
         </div>
-        <label style="margin-top:6px;">メモ</label>
-        <input type="text" data-memo="${esc(p)}" value="${esc(forms[p].memo)}">
         <div class="row mt">
-          <button class="act grow" type="button" data-add="${esc(p)}">${editing ? "直して保存" : "入れる"}</button>
+          <input type="text" data-memo="${esc(p)}" value="${esc(forms[p].memo)}" class="grow">
+          <button class="act" type="button" data-add="${esc(p)}">${editing ? "直して保存" : "入れる"}</button>
           ${editing ? `<button class="sub" type="button" data-cancel="1">やめる</button>` : ""}
         </div>
         <div class="mt">${rows}</div>
