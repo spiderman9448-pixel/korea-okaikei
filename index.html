@@ -172,6 +172,13 @@
     </div>
 
 
+    <div class="card">
+      <textarea id="copyText" rows="8" readonly style="width:100%;font:inherit;font-size:16px;padding:10px;border:1.5px solid #cccccc;border-radius:12px;background:#ffffff;color:#1a1a1a;resize:vertical;"></textarea>
+      <div class="row mt">
+        <button class="act grow" id="copyBtn" type="button">コピー</button>
+      </div>
+    </div>
+
     <div class="row mt">
       <button class="sub danger" id="resetAll" type="button">全部消す</button>
     </div>
@@ -340,6 +347,21 @@ function render() {
         <div class="total-line"><span>合計</span><span>¥${fmt(s.sum[p])}</span></div>
       </div>`;
   }).join("");
+  const lines = [];
+  for (const p of PAYERS) {
+    lines.push(p + "の支払い");
+    const mine = items.filter(([, it]) => it.payer === p);
+    for (const [, it] of mine) {
+      const yen = toYen(it, state.rate);
+      const num = it.currency === "JPY" ? "¥" + fmt(it.amount)
+        : fmt(it.amount) + "₩ ¥" + fmt(yen);
+      lines.push("・" + num + (it.memo ? "　" + it.memo : ""));
+    }
+    lines.push("合計 ¥" + fmt(s.sum[p]));
+    lines.push("");
+  }
+  lines.push(s.yen > 0 ? s.from + " → " + s.to + " ¥" + fmt(s.yen) : "精算なし");
+  $("copyText").value = lines.join("\n");
   if (focusKey) {
     const el = document.querySelector(`[data-${focusKey[0]}="${focusKey[1]}"]`);
     if (el && document.activeElement !== el) {
@@ -427,6 +449,19 @@ $("groups").addEventListener("click", (e) => {
     write("items/" + delId, null);
     render();
   }
+});
+
+$("copyBtn").addEventListener("click", async () => {
+  const text = $("copyText").value;
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; }
+  catch (e) {
+    const ta = $("copyText");
+    ta.focus();
+    ta.setSelectionRange(0, text.length);
+    try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+  }
+  toast(ok ? "コピーしました" : "コピーできませんでした");
 });
 
 $("resetAll").addEventListener("click", () => {
