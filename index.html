@@ -159,12 +159,13 @@
     <div class="note" id="rateNote"></div>
     <div class="note" id="modeNote"></div>
 
+    <div id="groups"></div>
+
     <div class="settle">
       <div class="who" id="settleWho">精算なし</div>
       <div class="yen" id="settleYen"></div>
     </div>
 
-    <div id="groups"></div>
 
     <div class="row mt">
       <button class="sub danger" id="resetAll" type="button">全部消す</button>
@@ -299,11 +300,10 @@ function render() {
     const rows = mine.length ? mine.map(([id, it]) => {
       const yen = toYen(it, state.rate);
       const nums = it.currency === "JPY"
-        ? `<div class="main-num">¥${fmt(it.amount)}</div>`
-        : `<div class="main-num">${fmt(it.amount)}₩</div><div class="sub-num">¥${fmt(yen)}</div>`;
+        ? `<span class="main-num">¥${fmt(it.amount)}</span>`
+        : `<span class="main-num">${fmt(it.amount)}₩</span> <span class="sub-num">¥${fmt(yen)}</span>`;
       return `<div class="item">
-        <div class="memo">${esc(it.memo || "")}</div>
-        <div class="nums">${nums}</div>
+        <div class="memo">・${nums}${it.memo ? "　" + esc(it.memo) : ""}</div>
         <div class="ops">
           <button type="button" data-edit="${esc(id)}">直す</button>
           <button type="button" data-del="${esc(id)}">消す</button>
