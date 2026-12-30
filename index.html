@@ -29,6 +29,8 @@
   .band.small { font-size: 22px; font-weight: 800; padding: 6px 12px; }
   .band.ayaka { background: #c3a6e8; color: #3d2c54; }
   .band.tomomi { background: #ffe08a; color: #5a4a12; }
+  .card.ayaka { border: 2.5px solid #c3a6e8; background: #faf7ff; }
+  .card.tomomi { border: 2.5px solid #f2d06b; background: #fffdf2; }
   .notebook { background: #ffffff; color: #1a1a1a; border: 1px solid #dddddd; border-radius: 10px; padding: 4px 12px; }
   .notebook .item { border-bottom: none; }
   .notebook .sub-num { color: #555555; }
@@ -331,7 +333,7 @@ function render() {
     const idx = PAYERS.indexOf(p);
     const editing = editingItemId && editingPayer === p;
     return `<div class="band small mt ${p === "아야카" ? "ayaka" : "tomomi"}">${esc(p)}の支払い</div>
-      <div class="card" style="margin-top:8px;">
+      <div class="card ${p === "아야카" ? "ayaka" : "tomomi"}" style="margin-top:8px;">
         <div class="row" style="justify-content:space-between;">
           <input id="amount-${idx}" type="number" inputmode="numeric" min="0" data-amount="${esc(p)}" value="${esc(forms[p].amount)}">
           <div class="toggle" style="flex:0 0 32%;">
