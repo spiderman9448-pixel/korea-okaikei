@@ -153,7 +153,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="band">お会計</div>
+  <div class="band"><input id="title" type="text" value="お会計" style="width:100%;background:transparent;border:none;outline:none;font:inherit;color:inherit;padding:0;"></div>
 
   <div id="noRoom" class="card" hidden>
     <div style="font-weight:700;font-size:20px;">リンクが正しくありません</div>
@@ -228,7 +228,7 @@ const roomId = (() => {
   const m = location.hash.match(/[#&]r=([A-Za-z0-9_-]{8,})/);
   return m ? m[1] : null;
 })();
-let state = { rate: FALLBACK_RATE, rateDate: "", rateManual: false, items: {} };
+let state = { title: "お会計", rate: FALLBACK_RATE, rateDate: "", rateManual: false, items: {} };
 let editingItemId = null;
 const forms = { "아야카": { amount: "", memo: "", currency: "KRW" }, "토모미": { amount: "", memo: "", currency: "KRW" } };
 let editingPayer = null;
@@ -306,6 +306,7 @@ function render() {
     : null;
   const selStart = focusKey && active.selectionStart != null ? active.selectionStart : null;
   if (document.activeElement !== $("rate")) $("rate").value = state.rate ?? "";
+  if (document.activeElement !== $("title")) $("title").value = state.title || "お会計";
   $("rateDate").textContent = state.rateDate ? state.rateDate + " のレート" : "";
   $("rateAuto").hidden = !state.rateManual;
   $("rateNote").textContent = rateFetchFailed
@@ -358,6 +359,7 @@ function render() {
       </div>`;
   }).join("");
   const lines = [];
+  if (state.title) { lines.push(state.title); lines.push(""); }
   for (const p of PAYERS) {
     lines.push(p + "の支払い");
     const mine = items.filter(([, it]) => it.payer === p);
@@ -474,6 +476,10 @@ $("copyBtn").addEventListener("click", async () => {
   toast(ok ? "コピーしました" : "コピーできませんでした");
 });
 
+$("title").addEventListener("input", (e) => {
+  state.title = e.target.value;
+  writeFields({ title: state.title });
+});
 $("resetAll").addEventListener("click", () => {
   if (!confirm("お会計を全部消しますか？")) return;
   state.items = {};
@@ -494,6 +500,7 @@ $("resetAll").addEventListener("click", () => {
         rate: v.rate ?? (fetchedRate ? fetchedRate.per100 : FALLBACK_RATE),
         rateDate: v.rateDate || "",
         rateManual: !!v.rateManual,
+        title: v.title || "お会計",
         items: v.items || {}
       };
       applyAutoRate();
