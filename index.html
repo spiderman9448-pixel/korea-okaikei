@@ -335,7 +335,23 @@ function render() {
     }).join("") : `<div class="empty">まだありません</div>`;
     const idx = PAYERS.indexOf(p);
     const editing = editingItemId && editingPayer === p;
-    return `<div class="band small mt ${p === "아야카" ? "ayaka" : "tomomi"}" style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;overflow:hidden;"><span style="display:flex;align-items:center;">${trio(p === "아야카" ? IMG_AYA : IMG_MARU)}</span><span>${esc(p)}の支払い</span><span style="display:flex;align-items:center;justify-content:flex-end;">${trio(p === "아야카" ? IMG_AYA : IMG_MARU)}</span></div>`;
+    return `<div class="band small mt ${p === "아야카" ? "ayaka" : "tomomi"}" style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;overflow:hidden;"><span style="display:flex;align-items:center;">${trio(p === "아야카" ? IMG_AYA : IMG_MARU)}</span><span>${esc(p)}の支払い</span><span style="display:flex;align-items:center;justify-content:flex-end;">${trio(p === "아야카" ? IMG_AYA : IMG_MARU)}</span></div>
+      <div class="card ${p === "아야카" ? "ayaka" : "tomomi"}" style="margin-top:8px;">
+        <div class="row" style="justify-content:space-between;">
+          <input id="amount-${idx}" data-amount="${esc(p)}" type="number" inputmode="numeric" min="0" value="${esc(forms[p].amount)}">
+          <div class="toggle" style="flex:0 0 32%;">
+            <button type="button" data-cur="${esc(p)}" data-val="KRW" class="${forms[p].currency === "KRW" ? "on" : ""}">원</button>
+            <button type="button" data-cur="${esc(p)}" data-val="JPY" class="${forms[p].currency === "JPY" ? "on" : ""}">円</button>
+          </div>
+        </div>
+        <input type="text" data-memo="${esc(p)}" value="${esc(forms[p].memo)}" class="mt" style="width:100%;">
+        <div class="row mt">
+          <button class="act grow" type="button" data-add="${esc(p)}">${editing ? "直して保存" : "入れる"}</button>
+          ${editing ? `<button class="sub" type="button" data-cancel="1">やめる</button>` : ""}
+        </div>
+        <div class="notebook mt">${rows}</div>
+        <div class="total"><span>合計</span><span>¥${fmt(s.sum[p])}</span></div>
+      </div>`;
   }).join("");
   const lines = [];
   for (const p of PAYERS) {
