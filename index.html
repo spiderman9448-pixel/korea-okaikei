@@ -48,7 +48,7 @@
     color: #2b2620;
   }
   input:focus, select:focus { outline: 2px solid #b5651d; outline-offset: 1px; }
-  #amount { font-size: 34px; font-weight: 700; text-align: right; padding: 14px 12px; }
+  #amount-0, #amount-1 { font-size: 34px; font-weight: 700; text-align: right; padding: 14px 12px; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; }
   .row > * { min-width: 0; }
   .grow { flex: 1 1 auto; }
@@ -159,26 +159,10 @@
     <div class="note" id="rateNote"></div>
     <div class="note" id="modeNote"></div>
 
-    <div class="card">
-      <label for="amount">金額</label>
-      <input id="amount" type="number" inputmode="numeric" min="0">
-      <div class="row mt">
-        <div class="toggle" id="currencyToggle">
-          <button type="button" data-v="KRW">ウォン</button>
-          <button type="button" data-v="JPY">円</button>
-        </div>
-        <div class="toggle" id="payerToggle">
-          <button type="button" data-v="아야카">아야카</button>
-          <button type="button" data-v="토모미">토모미</button>
-        </div>
-      </div>
-      <div class="mt">
-        <label for="memo">メモ</label>
-        <input id="memo" type="text">
-      </div>
-      <div class="row mt">
-        <button class="act grow" id="addItem" type="button">入れる</button>
-        <button class="sub" id="cancelEdit" type="button" hidden>やめる</button>
+    <div class="row" style="margin-top:14px;">
+      <div class="toggle" id="currencyToggle">
+        <button type="button" data-v="KRW">ウォン</button>
+        <button type="button" data-v="JPY">円</button>
       </div>
     </div>
 
@@ -231,7 +215,8 @@ const roomId = (() => {
 let state = { rate: FALLBACK_RATE, rateDate: "", rateManual: false, items: {} };
 let editingItemId = null;
 let currency = "KRW";
-let payer = "토모미";
+const forms = { "아야카": { amount: "", memo: "" }, "토모미": { amount: "", memo: "" } };
+let editingPayer = null;
 let fetchedRate = null;
 let rateFetchFailed = false;
 
@@ -306,9 +291,6 @@ function render() {
     ? "レートを自動で取れなかったので、前回か初期のレートを使っています。" : "";
   $("modeNote").textContent = fb ? "" : "保存先に未接続です。この端末の中だけに残ります。";
   for (const b of $("currencyToggle").children) b.classList.toggle("on", b.dataset.v === currency);
-  for (const b of $("payerToggle").children) b.classList.toggle("on", b.dataset.v === payer);
-  $("addItem").textContent = editingItemId ? "直して保存" : "入れる";
-  $("cancelEdit").hidden = !editingItemId;
 
   const s = settlement(state);
   if (s.yen > 0) {
@@ -337,8 +319,19 @@ function render() {
         </div>
       </div>`;
     }).join("") : `<div class="empty">まだありません</div>`;
+    const idx = PAYERS.indexOf(p);
+    const editing = editingItemId && editingPayer === p;
     return `<div class="band small mt">${esc(p)}の支払い</div>
-      <div class="card" style="margin-top:10px;">${rows}
+      <div class="card" style="margin-top:10px;">
+        <label>金額</label>
+        <input id="amount-${idx}" type="number" inputmode="numeric" min="0" data-amount="${esc(p)}" value="${esc(forms[p].amount)}">
+        <label style="margin-top:10px;">メモ</label>
+        <input type="text" data-memo="${esc(p)}" value="${esc(forms[p].memo)}">
+        <div class="row mt">
+          <button class="act grow" type="button" data-add="${esc(p)}">${editing ? "直して保存" : "入れる"}</button>
+          ${editing ? `<button class="sub" type="button" data-cancel="1">やめる</button>` : ""}
+        </div>
+        <div class="mt">${rows}</div>
         <div class="total-line"><span>合計</span><span>¥${fmt(s.sum[p])}</span></div>
       </div>`;
   }).join("");
@@ -361,55 +354,68 @@ $("rateAuto").addEventListener("click", () => {
 $("currencyToggle").addEventListener("click", (e) => {
   if (e.target.dataset.v) { currency = e.target.dataset.v; render(); }
 });
-$("payerToggle").addEventListener("click", (e) => {
-  if (e.target.dataset.v) { payer = e.target.dataset.v; render(); }
-});
-function clearForm() {
-  $("amount").value = "";
-  $("memo").value = "";
+function clearForm(p) {
+  if (p) { forms[p].amount = ""; forms[p].memo = ""; }
   editingItemId = null;
+  editingPayer = null;
 }
-$("cancelEdit").addEventListener("click", () => { clearForm(); render(); });
-
-$("addItem").addEventListener("click", () => {
-  const amount = Math.round(Number($("amount").value));
-  if (!amount || amount <= 0) { toast("金額を入れてね"); $("amount").focus(); return; }
+function addItem(p) {
+  const amount = Math.round(Number(forms[p].amount));
+  if (!amount || amount <= 0) {
+    toast("金額を入れてね");
+    const el = document.querySelector(`[data-amount="${p}"]`);
+    if (el) el.focus();
+    return;
+  }
+  const editing = editingItemId && editingPayer === p;
   const item = {
-    amount, currency, payer,
-    memo: $("memo").value.trim(),
-    createdAt: editingItemId && state.items && state.items[editingItemId]
+    amount, currency, payer: p,
+    memo: forms[p].memo.trim(),
+    createdAt: editing && state.items && state.items[editingItemId]
       ? state.items[editingItemId].createdAt : Date.now()
   };
   if (!state.items) state.items = {};
-  const id = editingItemId || newId();
+  const id = editing ? editingItemId : newId();
   state.items[id] = item;
   write("items/" + id, item);
-  clearForm();
+  clearForm(p);
   render();
-  $("amount").focus();
-});
+  const el = document.querySelector(`[data-amount="${p}"]`);
+  if (el) el.focus();
+}
 
+$("groups").addEventListener("input", (e) => {
+  const a = e.target.dataset && e.target.dataset.amount;
+  const m = e.target.dataset && e.target.dataset.memo;
+  if (a) forms[a].amount = e.target.value;
+  if (m) forms[m].memo = e.target.value;
+});
 $("groups").addEventListener("click", (e) => {
+  const addP = e.target.dataset && e.target.dataset.add;
+  if (addP) { addItem(addP); return; }
+  if (e.target.dataset && e.target.dataset.cancel) {
+    clearForm(editingPayer); render(); return;
+  }
   if (!state.items) return;
   const editId = e.target.dataset && e.target.dataset.edit;
   const delId = e.target.dataset && e.target.dataset.del;
   if (editId && state.items[editId]) {
     const it = state.items[editId];
     editingItemId = editId;
-    $("amount").value = it.amount;
-    $("memo").value = it.memo || "";
+    editingPayer = it.payer;
+    forms[it.payer].amount = String(it.amount);
+    forms[it.payer].memo = it.memo || "";
     currency = it.currency;
-    payer = it.payer;
     render();
-    $("amount").focus();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const el = document.querySelector(`[data-amount="${it.payer}"]`);
+    if (el) { el.focus(); el.scrollIntoView({ behavior: "smooth", block: "center" }); }
   }
   if (delId && state.items[delId]) {
     const it = state.items[delId];
     const label = (it.memo ? it.memo + " " : "") + fmt(it.amount) + (it.currency === "JPY" ? "円" : "ウォン");
     if (!confirm(label + " を消しますか？")) return;
     delete state.items[delId];
-    if (editingItemId === delId) clearForm();
+    if (editingItemId === delId) clearForm(editingPayer);
     write("items/" + delId, null);
     render();
   }
@@ -418,7 +424,7 @@ $("groups").addEventListener("click", (e) => {
 $("resetAll").addEventListener("click", () => {
   if (!confirm("お会計を全部消しますか？")) return;
   state.items = {};
-  clearForm();
+  clearForm("아야카"); clearForm("토모미");
   write("items", null);
   render();
 });
