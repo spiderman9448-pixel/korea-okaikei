@@ -15,33 +15,33 @@
     line-height: 1.5;
     -webkit-text-size-adjust: 100%;
   }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 16px 14px 48px; width: 100%; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 10px 12px 32px; width: 100%; }
   .band {
     background: #e8ddcb;
     border-radius: 14px;
-    padding: 12px 16px;
+    padding: 8px 14px;
     font-weight: 700;
-    font-size: 22px;
+    font-size: 20px;
     text-align: left;
     width: 100%;
     overflow-wrap: anywhere;
   }
-  .band.small { font-size: 19px; padding: 9px 14px; }
+  .band.small { font-size: 18px; padding: 6px 12px; }
   .card {
     background: #fffdf8;
     border: 1px solid #e2d7c3;
     border-radius: 16px;
-    padding: 16px;
-    margin-top: 14px;
+    padding: 12px;
+    margin-top: 10px;
     width: 100%;
   }
-  label { display: block; font-size: 15px; font-weight: 700; color: #6b5f4c; margin: 0 0 6px; }
+  label { display: block; font-size: 14px; font-weight: 700; color: #6b5f4c; margin: 0 0 4px; }
   input, select {
     font: inherit;
     width: 100%;
     min-width: 0;
     max-width: 100%;
-    padding: 12px;
+    padding: 9px 10px;
     border: 1.5px solid #cfc0a4;
     border-radius: 12px;
     background: #ffffff;
@@ -52,14 +52,14 @@
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; }
   .row > * { min-width: 0; }
   .grow { flex: 1 1 auto; }
-  .mt { margin-top: 14px; }
+  .mt { margin-top: 10px; }
   .toggle { display: flex; gap: 8px; flex: 1 1 0; }
   .toggle button {
     flex: 1 1 0;
     min-width: 0;
     font: inherit;
     font-weight: 700;
-    padding: 12px 6px;
+    padding: 9px 6px;
     border-radius: 12px;
     border: 1.5px solid #cfc0a4;
     background: #ffffff;
@@ -71,7 +71,7 @@
   button.act {
     font: inherit;
     font-weight: 700;
-    padding: 13px 18px;
+    padding: 10px 16px;
     border-radius: 12px;
     border: 1.5px solid #b5651d;
     background: #b5651d;
@@ -98,37 +98,37 @@
     background: #2b2620;
     color: #fffdf8;
     border-radius: 16px;
-    padding: 18px 16px;
-    margin-top: 14px;
+    padding: 12px 14px;
+    margin-top: 10px;
     text-align: left;
     width: 100%;
     overflow-wrap: anywhere;
   }
   .settle .who { font-size: 19px; font-weight: 700; }
-  .settle .yen { font-size: 40px; font-weight: 800; line-height: 1.25; }
+  .settle .yen { font-size: 34px; font-weight: 800; line-height: 1.25; }
   .item {
     display: flex;
     gap: 10px;
     align-items: center;
-    padding: 12px 2px;
+    padding: 8px 2px;
     border-bottom: 1px solid #eee3cf;
     width: 100%;
   }
   .item:last-child { border-bottom: none; }
-  .item .memo { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-size: 19px; }
+  .item .memo { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-size: 18px; }
   .item .nums { text-align: right; flex: 0 0 auto; }
-  .item .main-num { font-weight: 800; font-size: 21px; white-space: nowrap; }
+  .item .main-num { font-weight: 800; font-size: 20px; white-space: nowrap; }
   .item .sub-num { font-size: 15px; color: #6b5f4c; white-space: nowrap; }
   .item .ops { display: flex; gap: 6px; flex: 0 0 auto; }
   .item .ops button {
     font: inherit; font-size: 15px; font-weight: 700;
-    padding: 8px 10px; border-radius: 10px;
+    padding: 6px 9px; border-radius: 10px;
     border: 1.5px solid #cfc0a4; background: #ffffff; color: #2b2620; cursor: pointer;
     white-space: nowrap;
   }
   .total-line {
     display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    padding-top: 12px; font-weight: 800; font-size: 22px;
+    padding-top: 8px; font-weight: 800; font-size: 20px;
   }
   .empty { color: #6b5f4c; padding: 10px 2px; }
   #toast {
@@ -150,7 +150,7 @@
   </div>
 
   <div id="app" hidden>
-    <div class="rate-line" style="margin-top:14px;">
+    <div class="rate-line" style="margin-top:10px;">
       <span>100ウォン＝¥</span>
       <input id="rate" type="number" inputmode="decimal" step="0.01" min="0">
       <span class="note" id="rateDate"></span>
@@ -322,7 +322,7 @@ function render() {
             <button type="button" data-cur="${esc(p)}" data-v="JPY" class="${forms[p].currency === "JPY" ? "on" : ""}">円</button>
           </div>
         </div>
-        <label style="margin-top:10px;">メモ</label>
+        <label style="margin-top:8px;">メモ</label>
         <input type="text" data-memo="${esc(p)}" value="${esc(forms[p].memo)}">
         <div class="row mt">
           <button class="act grow" type="button" data-add="${esc(p)}">${editing ? "直して保存" : "入れる"}</button>
