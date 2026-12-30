@@ -150,25 +150,14 @@
   </div>
 
   <div id="app" hidden>
-    <div class="card">
-      <label for="tripSelect">旅行</label>
-      <div class="row">
-        <select id="tripSelect" class="grow"></select>
-        <button class="sub" id="newTrip" type="button">新しい旅行</button>
-      </div>
-      <div class="row mt">
-        <button class="sub" id="renameTrip" type="button">名前を変える</button>
-        <button class="sub danger" id="deleteTrip" type="button">旅行を消す</button>
-      </div>
-      <div class="rate-line mt">
-        <span>100ウォン＝¥</span>
-        <input id="rate" type="number" inputmode="decimal" step="0.01" min="0">
-        <span class="note" id="rateDate"></span>
-        <button class="sub" id="rateAuto" type="button" hidden>自動に戻す</button>
-      </div>
-      <div class="note" id="rateNote"></div>
-      <div class="note" id="modeNote"></div>
+    <div class="rate-line" style="margin-top:14px;">
+      <span>100ウォン＝¥</span>
+      <input id="rate" type="number" inputmode="decimal" step="0.01" min="0">
+      <span class="note" id="rateDate"></span>
+      <button class="sub" id="rateAuto" type="button" hidden>自動に戻す</button>
     </div>
+    <div class="note" id="rateNote"></div>
+    <div class="note" id="modeNote"></div>
 
     <div class="card">
       <label for="amount">金額</label>
@@ -201,7 +190,7 @@
     <div id="groups"></div>
 
     <div class="row mt">
-      <button class="sub grow" id="copySettle" type="button">精算をコピー</button>
+      <button class="sub danger" id="resetAll" type="button">全部消す</button>
     </div>
   </div>
 </div>
@@ -209,58 +198,46 @@
 
 <script src="config.js"></script>
 <script type="module">
-// ---------- 計算（純粋関数。ローカル確認用に window へ出す） ----------
 const PAYERS = ["아야카", "토모미"];
-const FALLBACK_RATE = 11.8; // 100ウォンあたりの円。取得できない時の初期値
-
+const FALLBACK_RATE = 11.8;
 function toYen(item, ratePer100) {
   const amount = Number(item.amount) || 0;
   if (item.currency === "JPY") return Math.round(amount);
   return Math.round(amount * (Number(ratePer100) || 0) / 100);
 }
-function totals(trip) {
-  const rate = trip ? trip.rate : FALLBACK_RATE;
+function totals(state) {
   const sum = { "아야카": 0, "토모미": 0 };
-  const items = trip && trip.items ? Object.values(trip.items) : [];
-  for (const it of items) {
+  for (const it of Object.values(state.items || {})) {
     if (sum[it.payer] === undefined) sum[it.payer] = 0;
-    sum[it.payer] += toYen(it, rate);
+    sum[it.payer] += toYen(it, state.rate);
   }
   return sum;
 }
-function settlement(trip) {
-  const sum = totals(trip);
+function settlement(state) {
+  const sum = totals(state);
   const diff = sum["아야카"] - sum["토모미"];
   if (diff === 0) return { from: null, to: null, yen: 0, sum };
-  return {
-    from: diff > 0 ? "토모미" : "아야카",
-    to: diff > 0 ? "아야카" : "토모미",
-    yen: Math.round(Math.abs(diff) / 2),
-    sum
-  };
+  return { from: diff > 0 ? "토모미" : "아야카", to: diff > 0 ? "아야카" : "토모미",
+           yen: Math.round(Math.abs(diff) / 2), sum };
 }
 function fmt(n) { return Number(n || 0).toLocaleString("ja-JP"); }
 window.__calc = { toYen, totals, settlement, fmt };
 
-// ---------- 状態 ----------
 const $ = (id) => document.getElementById(id);
 const roomId = (() => {
   const m = location.hash.match(/[#&]r=([A-Za-z0-9_-]{8,})/);
   return m ? m[1] : null;
 })();
-let trips = {};
-let currentTripId = null;
+let state = { rate: FALLBACK_RATE, rateDate: "", rateManual: false, items: {} };
 let editingItemId = null;
 let currency = "KRW";
 let payer = "토모미";
-let fetchedRate = null; // { per100, date }
+let fetchedRate = null;
 let rateFetchFailed = false;
 
-// ---------- 保存先（Firebase / 未接続時はこの端末だけ） ----------
 const cfg = window.FIREBASE_CONFIG || {};
 const configReady = cfg.apiKey && !String(cfg.apiKey).startsWith("YOUR_") && cfg.databaseURL && !String(cfg.databaseURL).includes("YOUR_PROJECT");
-let fb = null; // { db, ref, set, update, remove, onValue }
-
+let fb = null;
 async function initFirebase() {
   if (!configReady) return false;
   try {
@@ -269,40 +246,22 @@ async function initFirebase() {
     const app = appMod.initializeApp(cfg);
     fb = { db: dbMod.getDatabase(app), ...dbMod };
     return true;
-  } catch (e) {
-    return false;
-  }
+  } catch (e) { return false; }
 }
-
-const localKey = "korea-accounting-local-" + roomId;
-function localLoad() {
-  try { return JSON.parse(localStorage.getItem(localKey) || "{}"); } catch (e) { return {}; }
-}
-function localSave() {
-  try { localStorage.setItem(localKey, JSON.stringify(trips)); } catch (e) {}
-}
-
-// path は rooms/{roomId}/trips からの相対パス。項目単位で書く（全体上書きしない）
+const localKey = "korea-accounting-local2-" + roomId;
+function localSave() { try { localStorage.setItem(localKey, JSON.stringify(state)); } catch (e) {} }
 function write(path, value) {
   if (fb) {
-    const r = fb.ref(fb.db, "rooms/" + roomId + "/trips/" + path);
+    const r = fb.ref(fb.db, "rooms/" + roomId + "/" + path);
     if (value === null) fb.remove(r); else fb.set(r, value);
-  } else {
-    localSave();
-  }
+  } else localSave();
 }
-function writeFields(path, fields) {
-  if (fb) {
-    fb.update(fb.ref(fb.db, "rooms/" + roomId + "/trips/" + path), fields);
-  } else {
-    localSave();
-  }
+function writeFields(fields) {
+  if (fb) fb.update(fb.ref(fb.db, "rooms/" + roomId), fields);
+  else localSave();
 }
-function newId() {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
-}
+function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 9); }
 
-// ---------- レート自動取得 ----------
 async function fetchRate() {
   try {
     const res = await fetch("https://api.frankfurter.dev/v1/latest?base=KRW&symbols=JPY");
@@ -321,18 +280,14 @@ async function fetchRate() {
     if (!fetchedRate) fetchedRate = { per100: FALLBACK_RATE, date: "" };
   }
 }
-
-// 自動レートを旅行へ入れる（手で直した旅行は上書きしない）
-function applyAutoRate(tripId) {
-  const trip = trips[tripId];
-  if (!trip || !fetchedRate || trip.rateManual) return;
-  if (trip.rate === fetchedRate.per100 && trip.rateDate === fetchedRate.date) return;
-  trip.rate = fetchedRate.per100;
-  trip.rateDate = fetchedRate.date;
-  writeFields(tripId, { rate: trip.rate, rateDate: trip.rateDate });
+function applyAutoRate() {
+  if (!fetchedRate || state.rateManual) return;
+  if (state.rate === fetchedRate.per100 && state.rateDate === fetchedRate.date) return;
+  state.rate = fetchedRate.per100;
+  state.rateDate = fetchedRate.date;
+  writeFields({ rate: state.rate, rateDate: state.rateDate });
 }
 
-// ---------- 表示 ----------
 function toast(msg) {
   const t = $("toast");
   t.textContent = msg;
@@ -342,31 +297,20 @@ function toast(msg) {
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
-function currentTrip() { return currentTripId ? trips[currentTripId] : null; }
 
 function render() {
-  const ids = Object.keys(trips).sort((a, b) => (trips[a].createdAt || 0) - (trips[b].createdAt || 0));
-  if (!currentTripId || !trips[currentTripId]) currentTripId = ids[ids.length - 1] || null;
-
-  $("tripSelect").innerHTML = ids.map((id) =>
-    `<option value="${esc(id)}"${id === currentTripId ? " selected" : ""}>${esc(trips[id].name || "旅行")}</option>`
-  ).join("");
-
-  const trip = currentTrip();
-  $("rate").value = trip ? (trip.rate ?? "") : "";
-  $("rateDate").textContent = trip && trip.rateDate ? trip.rateDate + " のレート" : "";
-  $("rateAuto").hidden = !(trip && trip.rateManual);
+  if (document.activeElement !== $("rate")) $("rate").value = state.rate ?? "";
+  $("rateDate").textContent = state.rateDate ? state.rateDate + " のレート" : "";
+  $("rateAuto").hidden = !state.rateManual;
   $("rateNote").textContent = rateFetchFailed
-    ? "レートを自動で取れなかったので、前回か初期のレートを使っています。"
-    : "";
+    ? "レートを自動で取れなかったので、前回か初期のレートを使っています。" : "";
   $("modeNote").textContent = fb ? "" : "保存先に未接続です。この端末の中だけに残ります。";
-
   for (const b of $("currencyToggle").children) b.classList.toggle("on", b.dataset.v === currency);
   for (const b of $("payerToggle").children) b.classList.toggle("on", b.dataset.v === payer);
   $("addItem").textContent = editingItemId ? "直して保存" : "入れる";
   $("cancelEdit").hidden = !editingItemId;
 
-  const s = settlement(trip);
+  const s = settlement(state);
   if (s.yen > 0) {
     $("settleWho").textContent = s.from + " → " + s.to;
     $("settleYen").textContent = "¥" + fmt(s.yen);
@@ -375,12 +319,12 @@ function render() {
     $("settleYen").textContent = "";
   }
 
-  const items = trip && trip.items ? Object.entries(trip.items) : [];
+  const items = Object.entries(state.items || {});
   items.sort((a, b) => (a[1].createdAt || 0) - (b[1].createdAt || 0));
   $("groups").innerHTML = PAYERS.map((p) => {
     const mine = items.filter(([, it]) => it.payer === p);
     const rows = mine.length ? mine.map(([id, it]) => {
-      const yen = toYen(it, trip.rate);
+      const yen = toYen(it, state.rate);
       const nums = it.currency === "JPY"
         ? `<div class="main-num">¥${fmt(it.amount)}</div>`
         : `<div class="main-num">${fmt(it.amount)}₩</div><div class="sub-num">¥${fmt(yen)}</div>`;
@@ -400,77 +344,26 @@ function render() {
   }).join("");
 }
 
-// ---------- 操作 ----------
-function createTrip() {
-  const id = newId();
-  const trip = {
-    name: "新しい旅行",
-    rate: fetchedRate ? fetchedRate.per100 : FALLBACK_RATE,
-    rateDate: fetchedRate ? fetchedRate.date : "",
-    rateManual: false,
-    createdAt: Date.now(),
-    items: {}
-  };
-  trips[id] = trip;
-  currentTripId = id;
-  write(id, trip);
-  render();
-}
-
-$("newTrip").addEventListener("click", createTrip);
-$("tripSelect").addEventListener("change", (e) => {
-  currentTripId = e.target.value;
-  editingItemId = null;
-  applyAutoRate(currentTripId);
-  render();
-});
-$("renameTrip").addEventListener("click", () => {
-  const trip = currentTrip();
-  if (!trip) return;
-  const name = prompt("旅行の名前", trip.name || "");
-  if (name === null || !name.trim()) return;
-  trip.name = name.trim();
-  writeFields(currentTripId, { name: trip.name });
-  render();
-});
-$("deleteTrip").addEventListener("click", () => {
-  const trip = currentTrip();
-  if (!trip) return;
-  if (!confirm("「" + (trip.name || "旅行") + "」を消しますか？中のお会計も全部消えます。")) return;
-  const id = currentTripId;
-  delete trips[id];
-  currentTripId = null;
-  editingItemId = null;
-  write(id, null);
-  if (!Object.keys(trips).length) createTrip(); else render();
-});
-
 $("rate").addEventListener("change", (e) => {
-  const trip = currentTrip();
-  if (!trip) return;
   const v = Number(e.target.value);
   if (!v || v <= 0) { render(); return; }
-  trip.rate = v;
-  trip.rateManual = true;
-  writeFields(currentTripId, { rate: v, rateManual: true });
+  state.rate = v;
+  state.rateManual = true;
+  writeFields({ rate: v, rateManual: true });
   render();
 });
 $("rateAuto").addEventListener("click", () => {
-  const trip = currentTrip();
-  if (!trip) return;
-  trip.rateManual = false;
-  writeFields(currentTripId, { rateManual: false });
-  applyAutoRate(currentTripId);
+  state.rateManual = false;
+  writeFields({ rateManual: false });
+  applyAutoRate();
   render();
 });
-
 $("currencyToggle").addEventListener("click", (e) => {
   if (e.target.dataset.v) { currency = e.target.dataset.v; render(); }
 });
 $("payerToggle").addEventListener("click", (e) => {
   if (e.target.dataset.v) { payer = e.target.dataset.v; render(); }
 });
-
 function clearForm() {
   $("amount").value = "";
   $("memo").value = "";
@@ -479,39 +372,29 @@ function clearForm() {
 $("cancelEdit").addEventListener("click", () => { clearForm(); render(); });
 
 $("addItem").addEventListener("click", () => {
-  const trip = currentTrip();
-  if (!trip) return;
   const amount = Math.round(Number($("amount").value));
   if (!amount || amount <= 0) { toast("金額を入れてね"); $("amount").focus(); return; }
   const item = {
-    amount,
-    currency,
-    payer,
+    amount, currency, payer,
     memo: $("memo").value.trim(),
-    createdAt: editingItemId && trip.items && trip.items[editingItemId]
-      ? trip.items[editingItemId].createdAt : Date.now()
+    createdAt: editingItemId && state.items && state.items[editingItemId]
+      ? state.items[editingItemId].createdAt : Date.now()
   };
-  if (!trip.items) trip.items = {};
-  if (editingItemId) {
-    trip.items[editingItemId] = item;
-    write(currentTripId + "/items/" + editingItemId, item);
-  } else {
-    const id = newId();
-    trip.items[id] = item;
-    write(currentTripId + "/items/" + id, item);
-  }
+  if (!state.items) state.items = {};
+  const id = editingItemId || newId();
+  state.items[id] = item;
+  write("items/" + id, item);
   clearForm();
   render();
   $("amount").focus();
 });
 
 $("groups").addEventListener("click", (e) => {
-  const trip = currentTrip();
-  if (!trip || !trip.items) return;
+  if (!state.items) return;
   const editId = e.target.dataset && e.target.dataset.edit;
   const delId = e.target.dataset && e.target.dataset.del;
-  if (editId && trip.items[editId]) {
-    const it = trip.items[editId];
+  if (editId && state.items[editId]) {
+    const it = state.items[editId];
     editingItemId = editId;
     $("amount").value = it.amount;
     $("memo").value = it.memo || "";
@@ -521,65 +404,49 @@ $("groups").addEventListener("click", (e) => {
     $("amount").focus();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
-  if (delId && trip.items[delId]) {
-    const it = trip.items[delId];
+  if (delId && state.items[delId]) {
+    const it = state.items[delId];
     const label = (it.memo ? it.memo + " " : "") + fmt(it.amount) + (it.currency === "JPY" ? "円" : "ウォン");
     if (!confirm(label + " を消しますか？")) return;
-    delete trip.items[delId];
+    delete state.items[delId];
     if (editingItemId === delId) clearForm();
-    write(currentTripId + "/items/" + delId, null);
+    write("items/" + delId, null);
     render();
   }
 });
 
-$("copySettle").addEventListener("click", async () => {
-  const trip = currentTrip();
-  const s = settlement(trip);
-  const lines = [
-    (trip && trip.name ? trip.name + " " : "") + "お会計",
-    "아야카 ¥" + fmt(s.sum["아야카"]),
-    "토모미 ¥" + fmt(s.sum["토모미"]),
-    s.yen > 0 ? s.from + " → " + s.to + " ¥" + fmt(s.yen) : "精算なし"
-  ];
-  const text = lines.join("\n");
-  let ok = false;
-  try {
-    await navigator.clipboard.writeText(text);
-    ok = true;
-  } catch (e) {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.focus();
-    ta.setSelectionRange(0, text.length);
-    try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
-    ta.remove();
-  }
-  toast(ok ? "コピーしました" : "コピーできませんでした");
+$("resetAll").addEventListener("click", () => {
+  if (!confirm("お会計を全部消しますか？")) return;
+  state.items = {};
+  clearForm();
+  write("items", null);
+  render();
 });
 
-// ---------- 起動 ----------
 (async () => {
-  if (!roomId) {
-    $("noRoom").hidden = false;
-    return;
-  }
+  if (!roomId) { $("noRoom").hidden = false; return; }
   $("app").hidden = false;
   await fetchRate();
   const connected = await initFirebase();
   if (connected && fb) {
-    fb.onValue(fb.ref(fb.db, "rooms/" + roomId + "/trips"), (snap) => {
-      trips = snap.val() || {};
-      if (!Object.keys(trips).length) { createTrip(); return; }
-      if (currentTripId && trips[currentTripId]) applyAutoRate(currentTripId);
+    fb.onValue(fb.ref(fb.db, "rooms/" + roomId), (snap) => {
+      const v = snap.val() || {};
+      state = {
+        rate: v.rate ?? (fetchedRate ? fetchedRate.per100 : FALLBACK_RATE),
+        rateDate: v.rateDate || "",
+        rateManual: !!v.rateManual,
+        items: v.items || {}
+      };
+      applyAutoRate();
       render();
     });
   } else {
-    trips = localLoad();
-    if (!Object.keys(trips).length) createTrip();
-    else { applyAutoRate(Object.keys(trips)[0]); render(); }
+    try {
+      const saved = JSON.parse(localStorage.getItem(localKey) || "null");
+      if (saved) state = { ...state, ...saved };
+    } catch (e) {}
+    applyAutoRate();
+    render();
   }
 })();
 </script>
