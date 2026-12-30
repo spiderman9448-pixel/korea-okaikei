@@ -340,7 +340,7 @@ function render() {
         <div class="row" style="justify-content:space-between;">
           <input id="amount-${idx}" data-amount="${esc(p)}" type="number" inputmode="numeric" min="0" value="${esc(forms[p].amount)}">
           <div class="toggle" style="flex:0 0 32%;">
-            <button type="button" data-cur="${esc(p)}" data-val="KRW" class="${forms[p].currency === "KRW" ? "on" : ""}">원</button>
+            <button type="button" data-cur="${esc(p)}" data-val="KRW" class="${forms[p].currency === "KRW" ? "on" : ""}">₩</button>
             <button type="button" data-cur="${esc(p)}" data-val="JPY" class="${forms[p].currency === "JPY" ? "on" : ""}">円</button>
           </div>
         </div>
