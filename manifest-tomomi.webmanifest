@@ -1,0 +1,1 @@
+{"name": "お会計", "short_name": "お会計", "start_url": "tomomi.html", "scope": "./", "display": "standalone", "background_color": "#ffffff", "theme_color": "#ffffff", "icons": [{"src": "icon-tomomi2.jpg", "sizes": "512x512", "type": "image/jpeg", "purpose": "any"}]}
